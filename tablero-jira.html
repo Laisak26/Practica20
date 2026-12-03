@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tablero de Jira</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 16px;
+            font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: #f1f3f5;
+            color: #172b4d;
+        }
+
+        .board {
+            max-width: 460px;
+            margin: 0 auto;
+            padding: 24px;
+            background: #fff;
+            border-top: 4px solid #0052cc;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(9, 30, 66, .2);
+        }
+
+        h2 {
+            margin: 0 0 16px;
+            font-size: 18px;
+        }
+
+        .new-task {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        #taskInput {
+            flex: 1;
+            padding: 8px 10px;
+            border: 2px solid #dfe1e6;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+
+        #taskInput:focus {
+            outline: none;
+            border-color: #0052cc;
+        }
+
+        .btn-add {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 3px;
+            background: #0052cc;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-add:hover {
+            background: #0747a6;
+        }
+
+        .taskList {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            background: #fafbfc;
+            border: 1px solid #dfe1e6;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .task-item span {
+            flex: 1;
+        }
+
+        .task-item.completed span {
+            text-decoration: line-through;
+            color: #6b778c;
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-edit,
+        .btn-delete {
+            width: 28px;
+            height: 28px;
+            border: 1px solid #dfe1e6;
+            border-radius: 3px;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .btn-edit:hover {
+            background: #deebff;
+        }
+
+        .btn-delete {
+            color: #de350b;
+        }
+
+        .btn-delete:hover {
+            background: #ffebe6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="board">
+        <h2>Backlog de Desarrollo</h2>
+        <div class="new-task">
+            <input type="text" id="taskInput" placeholder="Añadir una tarea...">
+            <button class="btn-add">Crear</button>
+        </div>
+        <ul class="taskList"></ul>
+    </div>
+
+    <script>
+        let tasks = [];
+
+        const input = document.getElementById("taskInput");
+        const addBtn = document.querySelector(".btn-add");
+        const list = document.querySelector(".taskList");
+
+        input.addEventListener('keydown', (evt) => {
+            if (evt.key === 'Enter') addTask();
+        });
+
+        addBtn.addEventListener('click', addTask);
+
+        function addTask() {
+            if (input.value.trim() === '') return;
+
+            const newTask = {
+                id: Date.now(),
+                text: input.value.trim(),
+                completed: false
+            };
+
+            tasks.push(newTask);
+            input.value = '';
+            render();
+        }
+
+        function render() {
+            list.innerHTML = '';
+
+            tasks.forEach(task => {
+                const listItem = document.createElement('li');
+                listItem.className = `task-item ${task.completed ? 'completed' : ''}`;
+                listItem.dataset.id = task.id;
+
+                const span = document.createElement('span');
+                span.textContent = task.text;
+
+                const actions = document.createElement('div');
+                actions.className = 'actions';
+
+                const btnEdit = document.createElement('button');
+                btnEdit.className = 'btn-edit';
+                btnEdit.textContent = '✏️';
+
+                const btnDelete = document.createElement('button');
+                btnDelete.className = 'btn-delete';
+                btnDelete.textContent = 'X';
+
+                actions.appendChild(btnEdit);
+                actions.appendChild(btnDelete);
+                listItem.appendChild(span);
+                listItem.appendChild(actions);
+                list.appendChild(listItem);
+            });
+        }
+
+        list.addEventListener('click', (evt) => {
+            const item = evt.target.closest('li');
+            if (!item) return;
+            const id = parseInt(item.dataset.id);
+
+            if (evt.target.classList.contains('btn-delete')) {
+                tasks = tasks.filter(elemento => elemento.id !== id);
+                render();
+            } else if (evt.target.classList.contains('btn-edit')) {
+                const task = tasks.find(elemento => elemento.id === id);
+                const newTask = prompt("Editar tarea: ", task.text);
+                if (newTask && newTask.trim() !== '') {
+                    task.text = newTask.trim();
+                    render();
+                }
+            } else if (evt.target.tagName !== 'BUTTON') {
+                const task = tasks.find(elemento => elemento.id === id);
+                task.completed = !task.completed;
+                render();
+            }
+        });
+    </script>
+</body>
+
+</html>
